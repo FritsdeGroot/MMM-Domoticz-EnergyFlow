@@ -8,6 +8,8 @@ Alternatively it can read one retained JSON message from MQTT (e.g. published by
 
 *Nederlands: zie onderaan.*
 
+![MMM-Domoticz-EnergyFlow: battery discharging to the house in the evening](screenshot.png)
+
 ## Requirements
 
 - MagicMirror² with Node.js 18 or newer
