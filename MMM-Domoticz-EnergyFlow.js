@@ -73,8 +73,15 @@ Module.register("MMM-Domoticz-EnergyFlow", {
 		for (const [oud, nieuw] of Object.entries(this.ALIASSEN)) {
 			if (c[oud] !== undefined) c[nieuw] = c[oud];
 		}
-		c.colors = Object.assign({}, this.defaults.colors, c.colors);
-		c.icons = Object.assign({}, this.defaults.icons, c.icons);
+		// colors/icons: Engelse sleutels (solar, grid, house, battery) mogen ook
+		const nlSleutel = { solar: "zon", grid: "net", house: "huis", battery: "accu" };
+		const knopen = (o) => {
+			const r = {};
+			for (const [k, v] of Object.entries(o || {})) r[nlSleutel[k] || k] = v;
+			return r;
+		};
+		c.colors = Object.assign({}, this.defaults.colors, knopen(c.colors));
+		c.icons = Object.assign({}, this.defaults.icons, knopen(c.icons));
 		if (!c.source) c.source = c.mqttServer ? "mqtt" : "domoticz";
 		this.ontvangen = null;
 		this.verbonden = false;

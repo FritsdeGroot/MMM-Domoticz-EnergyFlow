@@ -29,6 +29,14 @@ No `npm install` is needed for the Domoticz source. Only for the MQTT source:
 cd ~/MagicMirror/modules/MMM-Domoticz-EnergyFlow && npm install --omit=dev
 ```
 
+## Update
+
+```bash
+cd ~/MagicMirror/modules/MMM-Domoticz-EnergyFlow && git pull
+```
+
+Then restart MagicMirror (e.g. `pm2 restart MagicMirror`).
+
 ## Domoticz user
 
 1. In Domoticz: *Setup → Users*, add a user (e.g. `mirror`) with rights **Viewer**. Menus and sharing can stay off; they don't affect the API.
@@ -36,7 +44,7 @@ cd ~/MagicMirror/modules/MMM-Domoticz-EnergyFlow && npm install --omit=dev
 
 Optional, extra restriction: with *Set Devices* you can limit the user to the Energy Dashboard devices. If you later assign another device in the Energy Dashboard, you must add it there too; the module shows *"Device … not found"* when it can't see a device.
 
-If your Domoticz refuses basic authentication over plain HTTP, use an `https://` URL.
+If your Domoticz refuses basic authentication over plain HTTP, use an `https://` URL. A self-signed certificate is not accepted; use a reverse proxy with a valid certificate or the internal HTTP port with basic authentication allowed.
 
 ## Configuration
 
@@ -73,13 +81,17 @@ Minimal:
 | `locale` | MagicMirror language | number format, e.g. `"nl-NL"` |
 | `showGas` / `showWater` | `true` | today's gas / water in the footer |
 | `showWarnings` | `true` | warning line below the map (device not found, timeout, connection) |
-| `icons` | solar panel / plug / home / auto | Font Awesome per node: `{ zon, net, huis, accu }`, e.g. `"fa-sun"` or a full class `"fa-solid fa-sun"`. `accu: "auto"` follows the SoC (empty … full) |
-| `colors` | yellow / blue / green / purple | `{ zon, net, accu, huis }` |
+| `icons` | solar panel / plug / home / auto | Font Awesome per node: `{ solar, grid, house, battery }`, e.g. `"fa-sun"` or a full class `"fa-solid fa-sun"`. `battery: "auto"` follows the SoC (empty … full) |
+| `colors` | yellow / blue / green / purple | `{ solar, grid, battery, house }`, e.g. `{ solar: "#ffcc00" }` |
 | `mqttServer`, `username`, `password`, `clientId`, `topic` | `""`, `""`, `""`, `MMM-Domoticz-EnergyFlow`, `energie/flow` | MQTT source only |
 
 By default a warning appears when a live device (grid, solar, battery power, SoC) is in timeout in Domoticz; counters such as gas and water may be quiet for hours and are not reported (see `timeoutWarnings`).
 
 The Energy Dashboard assignment is read at start and every `settingsInterval` (1 hour), so a change in Domoticz reaches the mirror within that time (or immediately after restarting MagicMirror).
+
+Use one instance of the module per mirror.
+
+The Dutch node names `zon` (solar), `net` (grid), `huis` (house) and `accu` (battery) also work in `colors` and `icons`.
 
 ### Sign conventions
 
@@ -101,7 +113,7 @@ Publish a retained message, e.g. on `energie/flow`:
                "accuUit": 3.2, "huis": 9.35, "gas": 4.959, "water": 69 } }
 ```
 
-`ts` in ms; `w` in W; `vandaag` in kWh, gas in m³, water in litres. Any value may be `null`. Optional: `"heeft": { "zon": false, "accu": false }` hides those nodes.
+The keys are Dutch: `net` = grid, `zon` = solar, `accu` = battery, `huis` = house, `vandaag` = today, `afname`/`teruglevering` = import/export, `accuIn`/`accuUit` = battery charged/discharged. `ts` in ms; `w` in W; `vandaag` in kWh, gas in m³, water in litres. Any value may be `null`. Optional: `"heeft": { "zon": false, "accu": false }` hides those nodes.
 
 ## Dutch option names
 
@@ -111,7 +123,7 @@ The module started as a Dutch project. The Dutch option names `breedte`, `animat
 
 ## Nederlands (kort)
 
-De module leest standaard de apparaattoewijzing van het **Energie Dashboard** in Domoticz; idx invullen is niet nodig. Maak in Domoticz een gebruiker met rechten **Kijker** en zet `domoticzUrl`, `domoticzUser` en `domoticzPassword` in de config (config.js met `chmod 600`). Rollen die op *Niet actief* staan (geen accu, geen zon) worden niet getekend. Met `devices` kun je per rol een ander idx kiezen, met `invertBattery` het teken van het accuvermogen omdraaien met `waterUnit` liters of m³ kiezen, met `showGas`/`showWater`/`showWarnings` regels weglaten en met `icons` andere Font Awesome-iconen kiezen. Met `batteryThresholdW` (bijv. `100`) toont de accu "rust" zolang het vermogen alleen het eigen verbruik van de omvormer is.
+De module leest standaard de apparaattoewijzing van het **Energie Dashboard** in Domoticz; idx invullen is niet nodig. Maak in Domoticz een gebruiker met rechten **Kijker** en zet `domoticzUrl`, `domoticzUser` en `domoticzPassword` in de config (config.js met `chmod 600`). Rollen die op *Niet actief* staan (geen accu, geen zon) worden niet getekend. Met `devices` kun je per rol een ander idx kiezen, met `invertBattery` het teken van het accuvermogen omdraaien, met `waterUnit` liters of m³ kiezen, met `showGas`/`showWater`/`showWarnings` regels weglaten en met `icons` andere Font Awesome-iconen kiezen. Met `batteryThresholdW` (bijv. `100`) toont de accu "rust" zolang het vermogen alleen het eigen verbruik van de omvormer is.
 
 ## License
 
