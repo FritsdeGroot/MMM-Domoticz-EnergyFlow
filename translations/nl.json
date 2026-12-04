@@ -1,0 +1,23 @@
+{
+  "TODAY": "Vandaag",
+  "GAS": "Gas",
+  "WATER": "Water",
+  "IN": "in",
+  "OUT": "uit",
+  "NO_DATA": "Geen actuele energiedata",
+  "NO_MQTT": "Geen verbinding met MQTT",
+  "NO_DOMOTICZ": "Geen verbinding met Domoticz",
+  "DOMOTICZ_AUTH": "Domoticz weigert de login of de rechten",
+  "NO_SETTINGS": "Energie Dashboard in Domoticz is niet ingesteld",
+  "DEVICE_MISSING": "Device {idx} ({role}) niet gevonden",
+  "DEVICE_TIMEOUT": "{name} meldt niets meer",
+  "ROLE_P1": "net",
+  "ROLE_SOLAR": "zon",
+  "ROLE_GAS": "gas",
+  "ROLE_WATER": "water",
+  "ROLE_BATTERYWATT": "accuvermogen",
+  "ROLE_BATTERYSOC": "accu SoC",
+  "ROLE_BATTERYIN": "accu in",
+  "ROLE_BATTERYOUT": "accu uit",
+  "IDLE": "rust"
+}

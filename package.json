@@ -1,0 +1,13 @@
+{
+  "name": "mmm-domoticz-energyflow",
+  "version": "2.2.0",
+  "description": "MagicMirror² module: animated energy flow (solar / grid / battery / house) configured from the Domoticz Energy Dashboard, or from one MQTT message",
+  "main": "MMM-Domoticz-EnergyFlow.js",
+  "keywords": ["MagicMirror", "Domoticz", "energy", "solar", "battery", "MQTT"],
+  "author": "Frits de Groot",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "optionalDependencies": {
+    "mqtt": "^5.10.0"
+  }
+}

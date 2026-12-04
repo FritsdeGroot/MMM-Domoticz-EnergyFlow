@@ -1,0 +1,23 @@
+{
+  "TODAY": "Today",
+  "GAS": "Gas",
+  "WATER": "Water",
+  "IN": "in",
+  "OUT": "out",
+  "NO_DATA": "No current energy data",
+  "NO_MQTT": "No connection to MQTT",
+  "NO_DOMOTICZ": "No connection to Domoticz",
+  "DOMOTICZ_AUTH": "Domoticz refused the login or rights",
+  "NO_SETTINGS": "Energy Dashboard in Domoticz is not configured",
+  "DEVICE_MISSING": "Device {idx} ({role}) not found",
+  "DEVICE_TIMEOUT": "{name} stopped reporting",
+  "ROLE_P1": "grid",
+  "ROLE_SOLAR": "solar",
+  "ROLE_GAS": "gas",
+  "ROLE_WATER": "water",
+  "ROLE_BATTERYWATT": "battery power",
+  "ROLE_BATTERYSOC": "battery SoC",
+  "ROLE_BATTERYIN": "battery in",
+  "ROLE_BATTERYOUT": "battery out",
+  "IDLE": "idle"
+}

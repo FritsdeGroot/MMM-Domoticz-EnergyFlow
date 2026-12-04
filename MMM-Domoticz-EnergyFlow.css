@@ -1,0 +1,97 @@
+.MMM-Domoticz-EnergyFlow .ef {
+  position: relative;
+  margin: 0 auto;
+  transition: opacity 1s;
+}
+
+.MMM-Domoticz-EnergyFlow .ef.ef-oud {
+  opacity: 0.35;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-lijn {
+  fill: none;
+  stroke: #2a2a2a;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-lijn.actief {
+  stroke-width: 4;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-lijn.beweeg {
+  stroke-dasharray: 8 10;
+  animation: ef-stroom 1.2s linear infinite;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-lijn.beweeg.omgekeerd {
+  animation-direction: reverse;
+}
+
+@keyframes ef-stroom {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+.MMM-Domoticz-EnergyFlow .ef-cirkel {
+  fill: #000;
+  stroke-width: 3;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-label {
+  fill: #999;
+  font-size: 12px;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-knoop {
+  position: absolute;
+  width: 7.2em;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-icoon {
+  font-size: 1.5em;
+  margin-bottom: 0.15em;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-a {
+  font-size: 1.25em;
+  font-weight: 400;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-b,
+.MMM-Domoticz-EnergyFlow .ef-c {
+  font-size: 0.75em;
+  white-space: nowrap;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-c {
+  font-size: 0.68em;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-voet {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 0.8em;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-melding {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 0.65em;
+  color: #c96;
+}
