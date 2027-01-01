@@ -81,6 +81,10 @@ Minimal:
 | `locale` | MagicMirror language | number format, e.g. `"nl-NL"` |
 | `showGas` / `showWater` | `true` | today's gas / water in the footer |
 | `showWarnings` | `true` | warning line below the map (device not found, timeout, connection) |
+| `showPriceTag` | `false` | price tag on the grid circle with the current electricity price; needs `devices: { price: <idx> }` (see [Prices](#prices)) |
+| `showCosts` | `false` | line with today's costs of electricity, gas and water |
+| `priceStaleAfter` | `5400` | seconds; an older electricity price is not shown |
+| `currency` | `"EUR"` | ISO currency code |
 | `icons` | solar panel / plug / home / auto | Font Awesome per node: `{ solar, grid, house, battery }`, e.g. `"fa-sun"` or a full class `"fa-solid fa-sun"`. `battery: "auto"` follows the SoC (empty … full) |
 | `colors` | yellow / blue / green / purple | `{ solar, grid, battery, house }`, e.g. `{ solar: "#ffcc00" }` |
 | `mqttServer`, `username`, `password`, `clientId`, `topic` | `""`, `""`, `""`, `MMM-Domoticz-EnergyFlow`, `energie/flow` | MQTT source only |
@@ -92,6 +96,21 @@ The Energy Dashboard assignment is read at start and every `settingsInterval` (1
 Use one instance of the module per mirror.
 
 The Dutch node names `zon` (solar), `net` (grid), `huis` (house) and `accu` (battery) also work in `colors` and `icons`.
+
+### Prices
+
+Both parts are off by default and can be used separately.
+
+```js
+showPriceTag: true,
+showCosts: true,
+devices: { price: 430 }   // idx of a Domoticz device holding the current price per kWh
+```
+
+- **Price tag**: the value of the `price` device, e.g. a Custom Sensor filled with your dynamic tariff. This role is not part of the Energy Dashboard, so the idx is needed here. The tag disappears when the price is older than `priceStaleAfter` or the device is in timeout.
+- **Costs**: today's costs as calculated by Domoticz (the prices under *Setup → Settings*). For a P1 meter Domoticz subtracts the return; with a price device it uses the same price for usage and return.
+
+With the MQTT source, add `"prijs": 0.281` (price per kWh) and `"kosten": { "stroom": 3.12, "gas": 4.17, "water": 0.14 }` (today's costs) to the message.
 
 ### Sign conventions
 
@@ -123,7 +142,7 @@ The module started as a Dutch project. The Dutch option names `breedte`, `animat
 
 ## Nederlands (kort)
 
-De module leest standaard de apparaattoewijzing van het **Energie Dashboard** in Domoticz; idx invullen is niet nodig. Maak in Domoticz een gebruiker met rechten **Kijker** en zet `domoticzUrl`, `domoticzUser` en `domoticzPassword` in de config (config.js met `chmod 600`). Rollen die op *Niet actief* staan (geen accu, geen zon) worden niet getekend. Met `devices` kun je per rol een ander idx kiezen, met `invertBattery` het teken van het accuvermogen omdraaien, met `waterUnit` liters of m³ kiezen, met `showGas`/`showWater`/`showWarnings` regels weglaten en met `icons` andere Font Awesome-iconen kiezen. Met `batteryThresholdW` (bijv. `100`) toont de accu "rust" zolang het vermogen alleen het eigen verbruik van de omvormer is.
+De module leest standaard de apparaattoewijzing van het **Energie Dashboard** in Domoticz; idx invullen is niet nodig. Maak in Domoticz een gebruiker met rechten **Kijker** en zet `domoticzUrl`, `domoticzUser` en `domoticzPassword` in de config (config.js met `chmod 600`). Rollen die op *Niet actief* staan (geen accu, geen zon) worden niet getekend. Met `devices` kun je per rol een ander idx kiezen, met `invertBattery` het teken van het accuvermogen omdraaien, met `waterUnit` liters of m³ kiezen, met `showGas`/`showWater`/`showWarnings` regels weglaten en met `icons` andere Font Awesome-iconen kiezen. Met `batteryThresholdW` (bijv. `100`) toont de accu "rust" zolang het vermogen alleen het eigen verbruik van de omvormer is. `showPriceTag` hangt een prijskaartje met de stroomprijs van nu aan het net (met `devices: { price: <idx> }`), `showCosts` toont de kosten van vandaag.
 
 ## License
 

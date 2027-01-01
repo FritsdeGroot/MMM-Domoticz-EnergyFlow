@@ -7,7 +7,9 @@
  *   "w": { "net": 1003, "zon": 0, "accu": -53, "huis": 1056 },   // W; net + = afname, accu + = laden
  *   "soc": 20,
  *   "vandaag": { "afname", "teruglevering", "zon", "accuIn", "accuUit", "huis", "gas", "water" },  // kWh, m³, L
- *   "heeft": { "zon": true, "accu": true, "gas": true, "water": true }                          // optioneel
+ *   "heeft": { "zon": true, "accu": true, "gas": true, "water": true },                         // optioneel
+ *   "prijs": 0.281,                                               // optioneel; stroomprijs van nu per kWh
+ *   "kosten": { "stroom": 3.12, "gas": 4.17, "water": 0.14 }      // optioneel; kosten van vandaag
  * }
  */
 /* global Module, config */
@@ -44,6 +46,10 @@ Module.register("MMM-Domoticz-EnergyFlow", {
 		showGas: true,
 		showWater: true,
 		showWarnings: true, // meldingsregel onder de kaart
+		showPriceTag: false, // prijskaartje aan het net; vraagt devices.price (idx van de stroomprijs)
+		showCosts: false, // regel met de kosten van vandaag (stroom, gas, water)
+		priceStaleAfter: 5400, // s; een oudere stroomprijs wordt niet getoond
+		currency: "EUR", // ISO-code
 		icons: { zon: "fa-solar-panel", net: "fa-plug", huis: "fa-home", accu: "auto" }, // Font Awesome; accu "auto" = volgt de SoC
 		colors: { zon: "#f2c744", net: "#3ab4cf", accu: "#7fd17f", huis: "#cf6fcf" }
 	},
@@ -128,7 +134,7 @@ Module.register("MMM-Domoticz-EnergyFlow", {
 		const w = document.createElement("div");
 		w.className = "ef";
 		w.style.width = c.width + "px";
-		w.style.height = Math.round(c.width * 1.12) + "px"; // ruimte voor voetregel en melding
+		w.style.height = Math.round(c.width * (c.showCosts ? 1.175 : 1.12)) + "px"; // ruimte voor voetregel, kosten en melding
 		w.style.fontSize = (c.width / 440) * 16 + "px";
 
 		const svg = document.createElementNS(NS, "svg");
@@ -161,6 +167,7 @@ Module.register("MMM-Domoticz-EnergyFlow", {
 			svg.appendChild(ci);
 			this.el.cirkel[id] = ci;
 		}
+		if (c.showPriceTag) this.maakKaartje(svg, NS, k.net);
 		w.appendChild(svg);
 
 		for (const [id, n] of Object.entries(this.KNOPEN)) {
@@ -186,14 +193,42 @@ Module.register("MMM-Domoticz-EnergyFlow", {
 		voet.style.top = c.width + "px";
 		w.appendChild(voet);
 		this.el.voet = voet;
+		if (c.showCosts) {
+			const kosten = document.createElement("div");
+			kosten.className = "ef-voet ef-kosten dimmed";
+			kosten.style.top = c.width * 1.055 + "px";
+			w.appendChild(kosten);
+			this.el.kosten = kosten;
+		}
 		const melding = document.createElement("div");
 		melding.className = "ef-melding dimmed";
-		melding.style.top = c.width * 1.06 + "px";
+		melding.style.top = c.width * (c.showCosts ? 1.115 : 1.06) + "px";
 		w.appendChild(melding);
 		this.el.melding = melding;
 		this.wrapper = w;
 		if (this.ontvangen) setTimeout(() => this.toon(), 0);
 		return w;
+	},
+
+	// prijskaartje aan de onderkant van de net-cirkel
+	maakKaartje: function (svg, NS, kleur) {
+		const g = document.createElementNS(NS, "g");
+		g.setAttribute("class", "ef-kaartje");
+		g.setAttribute("transform", "rotate(-6 80 283)");
+		g.style.display = "none";
+		const maak = (soort, attrs) => {
+			const e = document.createElementNS(NS, soort);
+			for (const [naam, waarde] of Object.entries(attrs)) e.setAttribute(naam, waarde);
+			g.appendChild(e);
+			return e;
+		};
+		maak("path", { d: "M 71 296 H 89 L 107 309 V 341 H 53 V 309 Z", stroke: kleur, class: "ef-kaartje-rand" });
+		maak("circle", { cx: 80, cy: 303, r: 2.5, stroke: kleur, class: "ef-kaartje-oog" });
+		maak("path", { d: "M 80 283 V 301", stroke: kleur, class: "ef-kaartje-oog" });
+		this.el.prijs = maak("text", { x: 80, y: 322, "text-anchor": "middle", class: "ef-prijs" });
+		maak("text", { x: 80, y: 335, "text-anchor": "middle", class: "ef-prijs-eenheid" }).textContent = this.translate("PER_KWH");
+		svg.appendChild(g);
+		this.el.kaartje = g;
 	},
 
 	// knopen zonder device (geen zon, geen accu) verbergen
@@ -239,6 +274,14 @@ Module.register("MMM-Domoticz-EnergyFlow", {
 	fmt: function (v, dec, eenheid) {
 		if (v === null || v === undefined) return "";
 		return (v.toLocaleString(this.locale(), { minimumFractionDigits: dec, maximumFractionDigits: dec }) + " " + eenheid).trim();
+	},
+	fmtGeld: function (v, dec) {
+		const opties = { minimumFractionDigits: dec, maximumFractionDigits: dec };
+		try {
+			return v.toLocaleString(this.locale(), Object.assign({ style: "currency", currency: this.config.currency }, opties));
+		} catch (e) {
+			return this.config.currency + " " + v.toLocaleString(this.locale(), opties); // geen geldige ISO-code
+		}
 	},
 	fmtWater: function (liters, waterInLiter) {
 		let eenheid = this.config.waterUnit;
@@ -309,6 +352,20 @@ Module.register("MMM-Domoticz-EnergyFlow", {
 		if (this.config.showWater && v.water !== undefined && v.water !== null) delen.push(this.translate("WATER") + " " + this.fmtWater(v.water, d.waterInLiter));
 		this.el.voet.textContent = delen.length ? this.translate("TODAY") + " · " + delen.join(" · ") : "";
 
+		if (this.el.kaartje) {
+			const heeftPrijs = Number.isFinite(d.prijs);
+			this.el.kaartje.style.display = heeftPrijs ? "" : "none";
+			this.el.prijs.textContent = heeftPrijs ? this.fmtGeld(d.prijs, 3) : "";
+		}
+		if (this.el.kosten) {
+			const kosten = d.kosten || {};
+			const bedragen = [];
+			if (Number.isFinite(kosten.stroom)) bedragen.push(this.translate("ELECTRICITY") + " " + this.fmtGeld(kosten.stroom, 2));
+			if (this.config.showGas && Number.isFinite(kosten.gas)) bedragen.push(this.translate("GAS") + " " + this.fmtGeld(kosten.gas, 2));
+			if (this.config.showWater && Number.isFinite(kosten.water)) bedragen.push(this.translate("WATER") + " " + this.fmtGeld(kosten.water, 2));
+			this.el.kosten.textContent = bedragen.join(" · ");
+		}
+
 		const meldingen = (this.ontvangen.meldingen || []).map((m) => this.translate(m.key, this.vertaalVars(m.vars)));
 		this.el.melding.textContent = this.config.showWarnings ? meldingen.join(" · ") : "";
 		this.toonOuderdom();
@@ -330,6 +387,8 @@ Module.register("MMM-Domoticz-EnergyFlow", {
 			let key = this.melding;
 			if (!key) key = this.verbonden ? "NO_DATA" : this.config.source === "mqtt" ? "NO_MQTT" : "NO_DOMOTICZ";
 			this.el.voet.textContent = this.translate(key);
+			if (this.el.kaartje) this.el.kaartje.style.display = "none";
+			if (this.el.kosten) this.el.kosten.textContent = "";
 		} else if (this.melding && this.el.melding && this.config.showWarnings) {
 			this.el.melding.textContent = this.translate(this.melding);
 		}

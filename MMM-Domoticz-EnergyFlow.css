@@ -95,3 +95,24 @@
   font-size: 0.65em;
   color: #c96;
 }
+
+.MMM-Domoticz-EnergyFlow .ef-kaartje-rand {
+  fill: #000;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-kaartje-oog {
+  fill: #000;
+  stroke-width: 1.2;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-prijs {
+  fill: #fff;
+  font-size: 14px;
+}
+
+.MMM-Domoticz-EnergyFlow .ef-prijs-eenheid {
+  fill: #999;
+  font-size: 11px;
+}

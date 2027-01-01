@@ -19,5 +19,8 @@
   "ROLE_BATTERYSOC": "battery SoC",
   "ROLE_BATTERYIN": "battery in",
   "ROLE_BATTERYOUT": "battery out",
-  "IDLE": "idle"
+  "IDLE": "idle",
+  "PER_KWH": "per kWh",
+  "ELECTRICITY": "Electricity",
+  "ROLE_PRICE": "electricity price"
 }

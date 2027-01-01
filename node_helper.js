@@ -2,7 +2,7 @@
  * Bron "domoticz": leest de apparaattoewijzing van het Energie Dashboard (getenergydashboarddevices)
  *                  en haalt de devices periodiek op met getdevices&rid=…
  * Bron "mqtt":     één retained JSON-bericht (zie README).
- * Naar de spiegel gaat steeds hetzelfde formaat: { data: { ts, w, soc, vandaag, heeft }, meldingen: [] }.
+ * Naar de spiegel gaat steeds hetzelfde formaat: { data: { ts, w, soc, vandaag, heeft, prijs, kosten }, meldingen: [] }.
  */
 const NodeHelper = require("node_helper");
 
@@ -17,6 +17,8 @@ const ROLLEN = {
 	batteryIn: "idBatteryEnergyIn",
 	batteryOut: "idBatteryEnergyOut"
 };
+// Rollen buiten het Energie Dashboard: alleen via devices in de config
+const EXTRA_ROLLEN = ["price"];
 // Standaard alleen live devices: tellers (gas, water, accu in/uit) mogen lang stil zijn
 const LIVE_ROLLEN = ["p1", "solar", "batteryWatt", "batterySoc"];
 
@@ -40,6 +42,15 @@ function kwh(s) {
 	if (/kWh/i.test(t)) return n;
 	if (/Wh/i.test(t)) return n / 1000;
 	return n;
+}
+// bedrag uit Domoticz ("3.1200"); ontbreekt het veld, dan null
+function bedrag(d) {
+	return d ? getal(d.price) : null;
+}
+// "2027-01-01 19:47:00" → ms (alleen om twee tijden van Domoticz te vergelijken)
+function tijd(s) {
+	const t = Date.parse(String(s).replace(" ", "T") + "Z");
+	return Number.isFinite(t) ? t : null;
 }
 function liter(s) {
 	const n = getal(s);
@@ -130,6 +141,10 @@ module.exports = NodeHelper.create({
 			v = v === false || v === null || v === undefined ? -1 : Number(v);
 			idx[rol] = Number.isFinite(v) && v > 0 ? v : -1;
 		}
+		for (const rol of EXTRA_ROLLEN) {
+			const v = Number(eigen[rol]);
+			idx[rol] = this.cfg.showPriceTag && Number.isFinite(v) && v > 0 ? v : -1;
+		}
 		return { idx, waterInLiter: !!s.ConvertWaterM3ToLiter };
 	},
 
@@ -144,7 +159,7 @@ module.exports = NodeHelper.create({
 		try {
 			const { idx, waterInLiter } = await this.toewijzing();
 			const actief = Object.entries(idx).filter(([, v]) => v > 0);
-			if (!actief.length) throw Object.assign(new Error("geen devices in het Energie Dashboard"), { leeg: true });
+			if (!actief.some(([rol]) => ROLLEN[rol])) throw Object.assign(new Error("geen devices in het Energie Dashboard"), { leeg: true });
 
 			const meldingen = [];
 			const dev = {};
@@ -159,6 +174,7 @@ module.exports = NodeHelper.create({
 							return;
 						}
 						dev[rol] = d;
+						if (rol === "price") d.servertijd = j.ServerTime;
 						if (d.HaveTimeout && this.timeoutRollen().includes(rol)) meldingen.push({ key: "DEVICE_TIMEOUT", vars: { name: d.Name } });
 					} catch (e) {
 						if (e.auth) throw e;
@@ -229,7 +245,21 @@ module.exports = NodeHelper.create({
 		}
 		w.huis = w.net === null ? null : w.net + (w.zon || 0) - (w.accu || 0);
 
-		return { ts: Date.now(), w, soc, vandaag: v, heeft, waterInLiter };
+		const data = { ts: Date.now(), w, soc, vandaag: v, heeft, waterInLiter };
+		if (dev.price) data.prijs = this.prijsNu(dev.price);
+		// "price" van een meter = kosten van vandaag; bij P1 heeft Domoticz de teruglevering er al af gehaald
+		if (c.showCosts) data.kosten = { stroom: bedrag(dev.p1), gas: bedrag(dev.gas), water: bedrag(dev.water) };
+		return data;
+	},
+
+	// stroomprijs van nu; null als hij te oud is. Leeftijd op de klok van Domoticz zelf
+	prijsNu: function (d) {
+		const bij = tijd(d.LastUpdate);
+		const nu = tijd(d.servertijd);
+		const max = (Number(this.cfg.priceStaleAfter) || 5400) * 1000;
+		if (d.HaveTimeout || (bij !== null && nu !== null && nu - bij > max)) return null;
+		const prijs = parseFloat(d.Data); // Domoticz schrijft heel kleine waarden als "5e-05"
+		return Number.isFinite(prijs) ? prijs : null;
 	},
 
 	// ================= MQTT =================
@@ -288,4 +318,4 @@ module.exports = NodeHelper.create({
 });
 
 // voor tests
-module.exports._intern = { getal, watt, kwh, liter };
+module.exports._intern = { getal, watt, kwh, liter, tijd };

@@ -19,5 +19,8 @@
   "ROLE_BATTERYSOC": "accu SoC",
   "ROLE_BATTERYIN": "accu in",
   "ROLE_BATTERYOUT": "accu uit",
-  "IDLE": "rust"
+  "IDLE": "rust",
+  "PER_KWH": "per kWh",
+  "ELECTRICITY": "Stroom",
+  "ROLE_PRICE": "stroomprijs"
 }
