@@ -1,6 +1,6 @@
 # MMM-Domoticz-EnergyFlow
 
-A [MagicMirror²](https://magicmirror.builders) module that draws an animated energy flow between **solar**, **grid**, **battery** and **house**, styled for a mirror (black background, coloured lines, moving dashes). Below the map it shows today's gas and water.
+A [MagicMirror²](https://magicmirror.builders) module that draws an animated energy flow between **solar**, **grid**, **battery** and **house**, styled for a mirror (black background, coloured lines, moving dashes). Below the map it shows today's gas and water. Optionally it adds a **price tag** with the current electricity price and a line with **today's costs**.
 
 By default the module reads its configuration **from the Domoticz Energy Dashboard**, so you don't have to enter any device idx: whatever you assigned under *Setup → Settings → Energy Dashboard* is what the mirror shows. Roles that are set to *Disabled* (no battery, no solar) are hidden.
 
@@ -68,7 +68,7 @@ Minimal:
 | `domoticzUrl` | `http://127.0.0.1:8080` | Domoticz base URL |
 | `domoticzUser` / `domoticzPassword` | — | login (Viewer is enough) |
 | `updateInterval` | `10` | seconds between polls (minimum 5) |
-| `devices` | `{}` | override the Energy Dashboard per role, e.g. `{ solar: 83, batteryWatt: -1 }` (`-1` = don't use). Roles: `p1`, `solar`, `gas`, `water`, `batteryWatt`, `batterySoc`, `batteryIn`, `batteryOut` |
+| `devices` | `{}` | override the Energy Dashboard per role, e.g. `{ solar: 83, batteryWatt: -1 }` (`-1` = don't use). Roles: `p1`, `solar`, `gas`, `water`, `batteryWatt`, `batterySoc`, `batteryIn`, `batteryOut`, and `price` (only for `showPriceTag`, see [Prices](#prices)) |
 | `settingsInterval` | `3600` | seconds between re-reading the Energy Dashboard assignment (minimum 60) |
 | `timeoutWarnings` | live roles | roles that show a warning when Domoticz marks the device as timed out. Default `["p1", "solar", "batteryWatt", "batterySoc"]`; `false` = never |
 | `invertBattery` | `false` | set to `true` if your battery power device is positive while *discharging* |
@@ -99,15 +99,19 @@ The Dutch node names `zon` (solar), `net` (grid), `huis` (house) and `accu` (bat
 
 ### Prices
 
-Both parts are off by default and can be used separately.
+![Price tag with the current electricity price and a line with today's costs](screenshot-prices.png)
+
+*(example values)*
+
+Both parts are off by default and can be used separately. Available since version 2.3.0.
 
 ```js
-showPriceTag: true,
-showCosts: true,
-devices: { price: 430 }   // idx of a Domoticz device holding the current price per kWh
+showPriceTag: true,         // current electricity price, needs devices.price
+showCosts: true,            // today's costs of electricity, gas and water
+devices: { price: 430 }     // idx of a Domoticz device holding the current price per kWh
 ```
 
-- **Price tag**: the value of the `price` device, e.g. a Custom Sensor filled with your dynamic tariff. This role is not part of the Energy Dashboard, so the idx is needed here. The tag disappears when the price is older than `priceStaleAfter` or the device is in timeout.
+- **Price tag**: the value of the `price` device, e.g. a Custom Sensor filled with your dynamic tariff. This role is not part of the Energy Dashboard, so the idx is needed here. If you limited the Domoticz user with *Set Devices*, add this device there too. The tag disappears when the price is older than `priceStaleAfter` or the device is in timeout.
 - **Costs**: today's costs as calculated by Domoticz (the prices under *Setup → Settings*). For a P1 meter Domoticz subtracts the return; with a price device it uses the same price for usage and return.
 
 With the MQTT source, add `"prijs": 0.281` (price per kWh) and `"kosten": { "stroom": 3.12, "gas": 4.17, "water": 0.14 }` (today's costs) to the message.
@@ -142,7 +146,7 @@ The module started as a Dutch project. The Dutch option names `breedte`, `animat
 
 ## Nederlands (kort)
 
-De module leest standaard de apparaattoewijzing van het **Energie Dashboard** in Domoticz; idx invullen is niet nodig. Maak in Domoticz een gebruiker met rechten **Kijker** en zet `domoticzUrl`, `domoticzUser` en `domoticzPassword` in de config (config.js met `chmod 600`). Rollen die op *Niet actief* staan (geen accu, geen zon) worden niet getekend. Met `devices` kun je per rol een ander idx kiezen, met `invertBattery` het teken van het accuvermogen omdraaien, met `waterUnit` liters of m³ kiezen, met `showGas`/`showWater`/`showWarnings` regels weglaten en met `icons` andere Font Awesome-iconen kiezen. Met `batteryThresholdW` (bijv. `100`) toont de accu "rust" zolang het vermogen alleen het eigen verbruik van de omvormer is. `showPriceTag` hangt een prijskaartje met de stroomprijs van nu aan het net (met `devices: { price: <idx> }`), `showCosts` toont de kosten van vandaag.
+De module leest standaard de apparaattoewijzing van het **Energie Dashboard** in Domoticz; idx invullen is niet nodig. Maak in Domoticz een gebruiker met rechten **Kijker** en zet `domoticzUrl`, `domoticzUser` en `domoticzPassword` in de config (config.js met `chmod 600`). Rollen die op *Niet actief* staan (geen accu, geen zon) worden niet getekend. Met `devices` kun je per rol een ander idx kiezen, met `invertBattery` het teken van het accuvermogen omdraaien, met `waterUnit` liters of m³ kiezen, met `showGas`/`showWater`/`showWarnings` regels weglaten en met `icons` andere Font Awesome-iconen kiezen. Met `batteryThresholdW` (bijv. `100`) toont de accu "rust" zolang het vermogen alleen het eigen verbruik van de omvormer is. `showPriceTag` hangt een prijskaartje met de stroomprijs van nu aan het net (met `devices: { price: <idx> }`), `showCosts` toont onderin de kosten van vandaag voor stroom, gas en water zoals Domoticz die berekent. Beide staan standaard uit en werken los van elkaar.
 
 ## License
 
